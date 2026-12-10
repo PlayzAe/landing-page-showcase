@@ -1,6 +1,6 @@
 # Landing Page Showcase
 
-I brought six separate landing-page demos together in one GitHub Pages showcase. I made the home page a simple directory; each demo opens at its own `/demo1/` through `/demo6/` address.
+I brought six separate landing-page demos together in one GitHub Pages showcase. The home page is a minimal radial menu: I link each circle to a demo, and every demo opens in its own tab.
 
 ## Run locally
 

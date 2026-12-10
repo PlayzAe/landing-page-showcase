@@ -1,62 +1,43 @@
-import { motion, useReducedMotion } from "framer-motion";
-import { ArrowDown, ArrowUpRight, Moon, Sun } from "lucide-react";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import {
+  Briefcase,
+  CalendarDays,
+  Camera,
+  Home,
+  Layers,
+  Moon,
+  Plane,
+  Sun,
+  X,
+} from "lucide-react";
 import { useEffect, useState } from "react";
 
 const demos = [
-  {
-    number: "01",
-    name: "Cinematic Gold",
-    description: "A visual archive shaped by light, texture, and motion.",
-    category: "Creative portfolio",
-  },
-  {
-    number: "02",
-    name: "Airlines",
-    description: "A cinematic travel concept for considered journeys.",
-    category: "Travel",
-  },
-  {
-    number: "03",
-    name: "JetCrest",
-    description: "A composed introduction to private aviation.",
-    category: "Aviation",
-  },
-  {
-    number: "04",
-    name: "GlobalBank",
-    description: "A project management concept for focused teams.",
-    category: "Product",
-  },
-  {
-    number: "05",
-    name: "CoreOs",
-    description: "A responsive materials supplier concept.",
-    category: "Construction",
-  },
-  {
-    number: "06",
-    name: "Ratw",
-    description: "A calm planner concept for everyday priorities.",
-    category: "Productivity",
-  },
+  { name: "Cinematic Gold", icon: Camera },
+  { name: "Airlines", icon: Plane },
+  { name: "JetCrest", icon: Briefcase },
+  { name: "GlobalBank", icon: Layers },
+  { name: "CoreOs", icon: Home },
+  { name: "Ratw", icon: CalendarDays },
 ];
 
 type Theme = "light" | "dark";
 
 function getInitialTheme(): Theme {
   const savedTheme = window.localStorage.getItem("showcase-theme");
+  return savedTheme === "light" || savedTheme === "dark" ? savedTheme : "dark";
+}
 
-  if (savedTheme === "light" || savedTheme === "dark") {
-    return savedTheme;
-  }
-
-  return window.matchMedia("(prefers-color-scheme: dark)").matches
-    ? "dark"
-    : "light";
+function getOrbitRadius() {
+  if (window.innerWidth < 420) return 86;
+  if (window.innerWidth < 700) return 105;
+  return 126;
 }
 
 export default function App() {
   const [theme, setTheme] = useState<Theme>(getInitialTheme);
+  const [isOpen, setIsOpen] = useState(false);
+  const [radius, setRadius] = useState(getOrbitRadius);
   const shouldReduceMotion = useReducedMotion();
 
   useEffect(() => {
@@ -64,104 +45,129 @@ export default function App() {
     window.localStorage.setItem("showcase-theme", theme);
   }, [theme]);
 
+  useEffect(() => {
+    const updateRadius = () => setRadius(getOrbitRadius());
+    window.addEventListener("resize", updateRadius);
+    return () => window.removeEventListener("resize", updateRadius);
+  }, []);
+
   const toggleTheme = () => {
     setTheme((currentTheme) => (currentTheme === "light" ? "dark" : "light"));
   };
 
   return (
-    <div className="site-shell">
-      <header className="site-header">
-        <nav className="navigation" aria-label="Main navigation">
-          <a className="wordmark" href="./" aria-label="Landing Page Showcase home">
-            <span className="wordmark-mark" aria-hidden="true">
-              L
-            </span>
-            <span>Showcase</span>
-          </a>
-          <a className="navigation-link" href="#demos">
-            Demos
-          </a>
-          <button
-            className="theme-toggle"
-            type="button"
-            onClick={toggleTheme}
-            aria-label={`Switch to ${theme === "light" ? "dark" : "light"} mode`}
-            title={`Switch to ${theme === "light" ? "dark" : "light"} mode`}
-          >
-            {theme === "light" ? <Moon size={17} /> : <Sun size={17} />}
-          </button>
-        </nav>
-      </header>
+    <main className="showcase-screen">
+      <h1 className="visually-hidden">Landing Page Showcase</h1>
 
-      <main>
-        <section className="intro" aria-labelledby="page-title">
-          <p className="eyebrow">
-            <span className="eyebrow-dot" aria-hidden="true" />
-            A collection of six web concepts
-          </p>
-          <h1 id="page-title">
-            I make landing pages
-            <br />
-            <span>for the ideas I explore.</span>
-          </h1>
-          <p className="intro-copy">
-            I gathered six independent demo sites here. Pick one to open its own
-            page.
-          </p>
-          <a className="browse-link" href="#demos">
-            Browse the demos <ArrowDown size={16} aria-hidden="true" />
-          </a>
-        </section>
+      <button
+        className="theme-toggle"
+        type="button"
+        onClick={toggleTheme}
+        aria-label={`Switch to ${theme === "light" ? "dark" : "light"} mode`}
+        title={`Switch to ${theme === "light" ? "dark" : "light"} mode`}
+      >
+        {theme === "light" ? <Moon size={16} /> : <Sun size={16} />}
+      </button>
 
-        <section className="demos-section" id="demos" aria-labelledby="demos-title">
-          <div className="section-heading">
-            <div>
-              <p className="section-kicker">The collection</p>
-              <h2 id="demos-title">Six small worlds.</h2>
-            </div>
-            <span className="section-count">01 — 06</span>
-          </div>
+      <div className="radial-menu">
+        <nav
+          className="menu-items"
+          id="demo-links"
+          aria-label="Demo landing pages"
+          aria-hidden={!isOpen}
+        >
+          {demos.map((demo, index) => {
+            const angle = (index / demos.length) * Math.PI * 2 - Math.PI / 2;
+            const x = Math.cos(angle) * radius;
+            const y = Math.sin(angle) * radius;
+            const Icon = demo.icon;
 
-          <div className="demo-list">
-            {demos.map((demo, index) => (
+            return (
               <motion.a
-                className="demo-card"
+                className="demo-link"
                 href={`./demo${index + 1}/`}
                 target="_blank"
-                rel="noreferrer"
-                aria-label={`Open ${demo.name}, demo ${demo.number}, in a new tab`}
-                key={demo.number}
-                initial={
-                  shouldReduceMotion ? false : { opacity: 0, y: 14 }
-                }
-                animate={{ opacity: 1, y: 0 }}
-                transition={{
-                  duration: shouldReduceMotion ? 0 : 0.4,
-                  delay: shouldReduceMotion ? 0 : index * 0.04,
+                rel="noopener noreferrer"
+                aria-label={`Open ${demo.name} demo in a new tab`}
+                tabIndex={isOpen ? 0 : -1}
+                key={demo.name}
+                initial={false}
+                animate={{
+                  x: isOpen ? x : 0,
+                  y: isOpen ? y : 0,
+                  opacity: isOpen ? 1 : 0,
+                  scale: isOpen ? 1 : 0.45,
                 }}
-                whileHover={shouldReduceMotion ? undefined : { y: -3 }}
+                transition={
+                  shouldReduceMotion
+                    ? { type: "tween", duration: 0.01 }
+                    : {
+                        type: "spring",
+                        stiffness: 320,
+                        damping: 26,
+                        delay: isOpen
+                          ? index * 0.035
+                          : (demos.length - index) * 0.02,
+                      }
+                }
+                whileHover={
+                  shouldReduceMotion || !isOpen ? undefined : { scale: 1.12 }
+                }
+                style={{
+                  marginLeft: -24,
+                  marginTop: -24,
+                  pointerEvents: isOpen ? "auto" : "none",
+                }}
               >
-                <span className="demo-number">{demo.number}</span>
-                <span className="demo-copy">
-                  <span className="demo-name">{demo.name}</span>
-                  <span className="demo-description">{demo.description}</span>
-                </span>
-                <span className="demo-category">{demo.category}</span>
-                <ArrowUpRight
-                  className="demo-arrow"
-                  size={18}
-                  aria-hidden="true"
-                />
+                <Icon size={16} strokeWidth={1.8} aria-hidden="true" />
+                <span className="demo-label">{demo.name}</span>
               </motion.a>
-            ))}
-          </div>
-        </section>
-      </main>
+            );
+          })}
+        </nav>
 
-      <footer className="site-footer">
-        <span>I made this collection to share my landing page demos.</span>
-        <a href="#page-title">Back to top</a>
-      </footer>
-    </div>
+        <motion.button
+          className="menu-toggle"
+          type="button"
+          onClick={() => setIsOpen((open) => !open)}
+          aria-expanded={isOpen}
+          aria-controls="demo-links"
+          aria-label={isOpen ? "Close demo menu" : "Open demo menu"}
+          whileHover={shouldReduceMotion ? undefined : { scale: 1.06 }}
+          whileTap={shouldReduceMotion ? undefined : { scale: 0.94 }}
+          transition={{ type: "spring", stiffness: 340, damping: 24 }}
+        >
+          <AnimatePresence mode="wait" initial={false}>
+            {isOpen ? (
+              <motion.span
+                key="close"
+                className="toggle-icon"
+                initial={{ opacity: 0, scale: 0.7 }}
+                animate={{ opacity: 1, scale: 1 }}
+                exit={{ opacity: 0, scale: 0.7 }}
+                transition={{ duration: 0.12 }}
+              >
+                <X size={18} strokeWidth={1.8} />
+              </motion.span>
+            ) : (
+              <motion.span
+                key="menu"
+                className="toggle-icon"
+                initial={{ opacity: 0, scale: 0.7 }}
+                animate={{ opacity: 1, scale: 1 }}
+                exit={{ opacity: 0, scale: 0.7 }}
+                transition={{ duration: 0.12 }}
+              >
+                <span className="menu-glyph" aria-hidden="true">
+                  <span />
+                  <span />
+                  <span />
+                </span>
+              </motion.span>
+            )}
+          </AnimatePresence>
+        </motion.button>
+      </div>
+    </main>
   );
 }
