@@ -1,0 +1,264 @@
+@import "tailwindcss";
+
+/* ---------- base ---------- */
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  background: #2b3342;
+}
+
+body {
+  font-family: "Archivo", "Helvetica Neue", Arial, sans-serif;
+  color: #f0f0ee;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+a {
+  color: #f3f2f2;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+a:hover {
+  color: #ffffff;
+}
+
+/* ---------- hero canvas ---------- */
+
+.hero {
+  position: relative;
+  width: 100%;
+  height: 100vh;
+  min-height: 100svh;
+  overflow: hidden;
+  background: #2b3342;
+  color: #f0f0ee;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+/* ---------- image stack ---------- */
+
+.hero-layer {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  transform: translateZ(0);
+  user-select: none;
+  -webkit-user-select: none;
+  border-radius: 0;
+}
+
+.hero-layer--base {
+  z-index: 0;
+}
+
+.hero-layer--gold-dim {
+  z-index: 1;
+  opacity: 0.1;
+  pointer-events: none;
+}
+
+/* Spotlight: tiny oval aperture moved with translate3d (compositor-only, no
+   per-frame repaints). The full-size gold image inside counter-translates so
+   it stays glued to the layers beneath; the static mask feathers the edge. */
+.hero-spot {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 110px;
+  height: 140px;
+  z-index: 2;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.4s ease-out;
+  will-change: transform;
+  transform: translate3d(-9999px, -9999px, 0);
+  -webkit-mask-image: radial-gradient(closest-side, #000 62%, transparent 100%);
+  mask-image: radial-gradient(closest-side, #000 62%, transparent 100%);
+  -webkit-mask-size: 100% 100%;
+  mask-size: 100% 100%;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+}
+
+.hero-spot__img {
+  position: absolute;
+  left: 0;
+  top: 0;
+  object-fit: cover;
+  object-position: center;
+  user-select: none;
+  -webkit-user-select: none;
+  will-change: transform;
+  transform: translate3d(9999px, 9999px, 0);
+}
+
+.hero-scrim {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 2;
+  pointer-events: none;
+  transform: translateZ(0);
+  background: linear-gradient(
+    180deg,
+    rgba(20, 24, 32, 0.55) 0%,
+    rgba(20, 24, 32, 0.12) 45%,
+    rgba(20, 24, 32, 0.6) 100%
+  );
+}
+
+/* ---------- content ---------- */
+
+.hero-content {
+  position: relative;
+  z-index: 3;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  padding: 44px 64px 40px;
+  pointer-events: none;
+}
+
+.hero-topbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  font-size: 16px;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+}
+
+.hero-topbar__left {
+  display: flex;
+  gap: 28px;
+}
+
+.hero-topbar__right {
+  display: flex;
+  gap: 14px;
+}
+
+.hero-pill {
+  border: 1.5px solid #f0f0ee;
+  border-radius: 999px;
+  padding: 4px 20px;
+  font-size: 15px;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  line-height: 1.3;
+}
+
+.hero-headline {
+  margin: 40px 0 0;
+  font-size: clamp(52px, 7.4vw, 104px);
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  line-height: 0.98;
+  text-transform: lowercase;
+}
+
+.hero-headline__row {
+  display: inline-flex;
+  align-items: center;
+  gap: 24px;
+}
+
+.plus-circle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 0.8em;
+  height: 0.8em;
+  border: 1.5px solid #f0f0ee;
+  border-radius: 50%;
+  flex: none;
+}
+
+.plus-circle__glyph {
+  font-size: 0.45em;
+  font-weight: 400;
+  line-height: 1;
+  transform: translateY(-0.02em);
+}
+
+.hero-bottom {
+  margin-top: auto;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 48px;
+}
+
+.hero-bottom__tag {
+  font-size: 18px;
+  font-weight: 500;
+  line-height: 1.45;
+  white-space: nowrap;
+}
+
+.hero-bottom__block {
+  max-width: 560px;
+}
+
+.hero-bottom__copy {
+  margin: 0;
+  text-align: justify;
+  font-size: 15.5px;
+  line-height: 1.6;
+  word-spacing: 0.15em;
+}
+
+.hero-bottom__meta {
+  margin-top: 20px;
+  display: flex;
+  justify-content: space-between;
+  font-size: 14px;
+  letter-spacing: 0.02em;
+}
+
+/* ---------- small-screen fallback ---------- */
+
+@media (max-width: 720px) {
+  .hero-content {
+    padding: 28px 24px 28px;
+  }
+
+  .hero-topbar {
+    font-size: 13px;
+  }
+
+  .hero-topbar__left {
+    gap: 16px;
+  }
+
+  .hero-topbar__right {
+    gap: 8px;
+  }
+
+  .hero-headline {
+    margin-top: 28px;
+  }
+
+  .hero-headline__row {
+    gap: 16px;
+  }
+
+  .hero-bottom {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 24px;
+  }
+
+  .hero-bottom__tag {
+    white-space: normal;
+  }
+}
