@@ -45,19 +45,29 @@ const fragmentShader = `
     float t = time * 0.05;
     float lineWidth = 0.002;
 
-    vec3 streaks = vec3(0.0);
-    for (int j = 0; j < 3; j++) {
-      for (int i = 0; i < 5; i++) {
-        float band = abs(
-          fract(t - 0.01 * float(j) + float(i) * 0.01) * 5.0
-          - length(uv)
-          + mod(uv.x + uv.y, 0.2)
-        );
-        streaks[j] += lineWidth * float(i * i) / max(band, 0.0005);
-      }
+    float radius = length(uv);
+    float diagonalOffset = mod(uv.x + uv.y, 0.2);
+    float red = 0.0;
+    float green = 0.0;
+    float blue = 0.0;
+    for (int i = 0; i < 5; i++) {
+      float weight = lineWidth * float(i * i);
+      float offset = float(i) * 0.01;
+      red += weight / max(
+        abs(fract(t + offset) * 5.0 - radius + diagonalOffset),
+        0.0005
+      );
+      green += weight / max(
+        abs(fract(t - 0.01 + offset) * 5.0 - radius + diagonalOffset),
+        0.0005
+      );
+      blue += weight / max(
+        abs(fract(t - 0.02 + offset) * 5.0 - radius + diagonalOffset),
+        0.0005
+      );
     }
 
-    streaks = clamp(streaks, 0.0, 1.0);
+    vec3 streaks = clamp(vec3(red, green, blue), 0.0, 1.0);
     vec3 color = backgroundColor + streaks * tint;
     if (lightMode > 0.5) {
       color = backgroundColor - streaks * tint;

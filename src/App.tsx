@@ -23,7 +23,7 @@ const demos = [
 ];
 
 type Theme = "light" | "dark";
-const INTRO_DURATION_MS = 2800;
+const INTRO_DURATION_MS = 4000;
 
 function getInitialTheme(): Theme {
   const savedTheme = window.localStorage.getItem("showcase-theme");
