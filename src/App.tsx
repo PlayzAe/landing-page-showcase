@@ -10,8 +10,7 @@ import {
   Sun,
   X,
 } from "lucide-react";
-import { useCallback, useEffect, useState } from "react";
-import { ShaderAnimation } from "./components/ui/shader-animation";
+import { useEffect, useState } from "react";
 
 const demos = [
   { name: "Cinematic Gold", icon: Camera },
@@ -23,8 +22,6 @@ const demos = [
 ];
 
 type Theme = "light" | "dark";
-const INTRO_DURATION_MS = 4000;
-const INTRO_FADE_MS = 200;
 
 function getInitialTheme(): Theme {
   const savedTheme = window.localStorage.getItem("showcase-theme");
@@ -41,45 +38,7 @@ export default function App() {
   const [theme, setTheme] = useState<Theme>(getInitialTheme);
   const [isOpen, setIsOpen] = useState(false);
   const [radius, setRadius] = useState(getOrbitRadius);
-  const [pageLoaded, setPageLoaded] = useState(
-    () => document.readyState === "complete",
-  );
-  const [shaderReady, setShaderReady] = useState(false);
-  const [introFadingOut, setIntroFadingOut] = useState(false);
-  const [introFinished, setIntroFinished] = useState(false);
   const shouldReduceMotion = useReducedMotion();
-
-  useEffect(() => {
-    const markPageLoaded = () => setPageLoaded(true);
-    window.addEventListener("load", markPageLoaded, { once: true });
-
-    if (document.readyState === "complete") {
-      markPageLoaded();
-    }
-
-    return () => window.removeEventListener("load", markPageLoaded);
-  }, []);
-
-  useEffect(() => {
-    if (!pageLoaded || !shaderReady || introFadingOut) return;
-
-    const duration = shouldReduceMotion ? 700 : INTRO_DURATION_MS;
-    const timeoutId = window.setTimeout(
-      () => setIntroFadingOut(true),
-      duration,
-    );
-    return () => window.clearTimeout(timeoutId);
-  }, [pageLoaded, shaderReady, introFadingOut, shouldReduceMotion]);
-
-  useEffect(() => {
-    if (!introFadingOut) return;
-
-    const timeoutId = window.setTimeout(
-      () => setIntroFinished(true),
-      shouldReduceMotion ? 0 : INTRO_FADE_MS,
-    );
-    return () => window.clearTimeout(timeoutId);
-  }, [introFadingOut, shouldReduceMotion]);
 
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
@@ -96,34 +55,9 @@ export default function App() {
     setTheme((currentTheme) => (currentTheme === "light" ? "dark" : "light"));
   };
 
-  const handleShaderReady = useCallback(() => setShaderReady(true), []);
-  const handleShaderError = useCallback((error: Error) => {
-    console.error(
-      "The intro shader could not start; continuing to the showcase.",
-      error,
-    );
-    setIntroFinished(true);
-  }, []);
-  const introActive = pageLoaded && !introFinished;
-
   return (
-    <main
-      className={`showcase-screen${introActive ? " showcase-screen--intro" : ""}`}
-    >
+    <main className="showcase-screen">
       <h1 className="visually-hidden">Landing Page Showcase</h1>
-
-      {introActive && (
-        <div
-          className={`intro-overlay${introFadingOut ? " intro-overlay--fading" : ""}`}
-          aria-hidden="true"
-        >
-          <ShaderAnimation
-            theme={theme}
-            onReady={handleShaderReady}
-            onError={handleShaderError}
-          />
-        </div>
-      )}
 
       <button
         className="theme-toggle"

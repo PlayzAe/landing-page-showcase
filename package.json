@@ -12,13 +12,11 @@
     "framer-motion": "^12.23.12",
     "lucide-react": "^1.45.0",
     "react": "19.2.6",
-    "react-dom": "19.2.6",
-    "three": "^0.187.0"
+    "react-dom": "19.2.6"
   },
   "devDependencies": {
     "@types/react": "19.2.7",
     "@types/react-dom": "19.2.3",
-    "@types/three": "^0.187.0",
     "@vitejs/plugin-react": "5.1.1",
     "typescript": "5.9.3",
     "vite": "7.3.2",

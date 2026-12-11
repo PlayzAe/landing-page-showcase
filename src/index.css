@@ -53,35 +53,6 @@ body {
     color 180ms ease;
 }
 
-.intro-overlay {
-  position: absolute;
-  z-index: 0;
-  inset: 0;
-  overflow: hidden;
-  opacity: 1;
-  pointer-events: none;
-  transition: opacity 200ms linear;
-}
-
-.intro-overlay--fading {
-  opacity: 0;
-}
-
-.showcase-screen--intro {
-  background: transparent;
-}
-
-.shader-animation {
-  width: 100%;
-  height: 100%;
-}
-
-.shader-animation canvas {
-  display: block;
-  width: 100%;
-  height: 100%;
-}
-
 button,
 a {
   color: inherit;
@@ -118,7 +89,6 @@ a:focus-visible {
 
 .theme-toggle {
   position: absolute;
-  z-index: 3;
   top: 22px;
   right: 22px;
   display: grid;
@@ -143,7 +113,6 @@ a:focus-visible {
 
 .radial-menu {
   position: relative;
-  z-index: 2;
   width: 300px;
   height: 300px;
 }
