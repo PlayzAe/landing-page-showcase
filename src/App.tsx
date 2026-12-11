@@ -24,6 +24,7 @@ const demos = [
 
 type Theme = "light" | "dark";
 const INTRO_DURATION_MS = 4000;
+const INTRO_FADE_MS = 200;
 
 function getInitialTheme(): Theme {
   const savedTheme = window.localStorage.getItem("showcase-theme");
@@ -71,6 +72,16 @@ export default function App() {
   }, [pageLoaded, shaderReady, introFadingOut, shouldReduceMotion]);
 
   useEffect(() => {
+    if (!introFadingOut) return;
+
+    const timeoutId = window.setTimeout(
+      () => setIntroFinished(true),
+      shouldReduceMotion ? 0 : INTRO_FADE_MS,
+    );
+    return () => window.clearTimeout(timeoutId);
+  }, [introFadingOut, shouldReduceMotion]);
+
+  useEffect(() => {
     document.documentElement.dataset.theme = theme;
     window.localStorage.setItem("showcase-theme", theme);
   }, [theme]);
@@ -93,10 +104,6 @@ export default function App() {
     );
     setIntroFinished(true);
   }, []);
-  const handleIntroFadeComplete = useCallback(
-    () => setIntroFinished(true),
-    [],
-  );
   const introActive = pageLoaded && !introFinished;
 
   return (
@@ -106,23 +113,16 @@ export default function App() {
       <h1 className="visually-hidden">Landing Page Showcase</h1>
 
       {introActive && (
-        <motion.div
-          className="intro-overlay"
-          initial={{ opacity: 1 }}
-          animate={{ opacity: introFadingOut ? 0 : 1 }}
-          transition={{ duration: shouldReduceMotion ? 0.01 : 0.45 }}
-          onAnimationComplete={
-            introFadingOut ? handleIntroFadeComplete : undefined
-          }
+        <div
+          className={`intro-overlay${introFadingOut ? " intro-overlay--fading" : ""}`}
           aria-hidden="true"
         >
           <ShaderAnimation
             theme={theme}
-            isPlaying={!introFadingOut}
             onReady={handleShaderReady}
             onError={handleShaderError}
           />
-        </motion.div>
+        </div>
       )}
 
       <button

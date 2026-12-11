@@ -5,7 +5,6 @@ type Theme = "light" | "dark";
 
 type ShaderAnimationProps = {
   theme: Theme;
-  isPlaying: boolean;
   onReady: () => void;
   onError: (error: Error) => void;
 };
@@ -82,13 +81,10 @@ const fragmentShader = `
 
 export function ShaderAnimation({
   theme,
-  isPlaying,
   onReady,
   onError,
 }: ShaderAnimationProps) {
   const containerRef = useRef<HTMLDivElement>(null);
-  const isPlayingRef = useRef(isPlaying);
-  isPlayingRef.current = isPlaying;
 
   useEffect(() => {
     const container = containerRef.current;
@@ -161,8 +157,6 @@ export function ShaderAnimation({
     let hasReportedReady = false;
     const startedAt = performance.now();
     const renderFrame = (now: number) => {
-      if (!isPlayingRef.current) return;
-
       uniforms.time.value = reducedMotion ? 1 : 1 + (now - startedAt) * 0.0051;
       renderer.render(scene, camera);
 
@@ -171,7 +165,7 @@ export function ShaderAnimation({
         onReady();
       }
 
-      if (!reducedMotion && isPlayingRef.current) {
+      if (!reducedMotion) {
         animationFrameId = window.requestAnimationFrame(renderFrame);
       }
     };
