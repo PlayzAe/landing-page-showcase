@@ -44,6 +44,7 @@ export default function App() {
     () => document.readyState === "complete",
   );
   const [shaderReady, setShaderReady] = useState(false);
+  const [introFadingOut, setIntroFadingOut] = useState(false);
   const [introFinished, setIntroFinished] = useState(false);
   const shouldReduceMotion = useReducedMotion();
 
@@ -59,12 +60,15 @@ export default function App() {
   }, []);
 
   useEffect(() => {
-    if (!pageLoaded || !shaderReady) return;
+    if (!pageLoaded || !shaderReady || introFadingOut) return;
 
     const duration = shouldReduceMotion ? 700 : INTRO_DURATION_MS;
-    const timeoutId = window.setTimeout(() => setIntroFinished(true), duration);
+    const timeoutId = window.setTimeout(
+      () => setIntroFadingOut(true),
+      duration,
+    );
     return () => window.clearTimeout(timeoutId);
-  }, [pageLoaded, shaderReady, shouldReduceMotion]);
+  }, [pageLoaded, shaderReady, introFadingOut, shouldReduceMotion]);
 
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
@@ -89,6 +93,10 @@ export default function App() {
     );
     setIntroFinished(true);
   }, []);
+  const handleIntroFadeComplete = useCallback(
+    () => setIntroFinished(true),
+    [],
+  );
   const introActive = pageLoaded && !introFinished;
 
   return (
@@ -97,25 +105,25 @@ export default function App() {
     >
       <h1 className="visually-hidden">Landing Page Showcase</h1>
 
-      <AnimatePresence>
-        {introActive && (
-          <motion.div
-            className="intro-overlay"
-            key="shader-intro"
-            initial={{ opacity: 1 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: shouldReduceMotion ? 0.01 : 0.45 }}
-            aria-hidden="true"
-          >
-            <ShaderAnimation
-              theme={theme}
-              onReady={handleShaderReady}
-              onError={handleShaderError}
-            />
-          </motion.div>
-        )}
-      </AnimatePresence>
+      {introActive && (
+        <motion.div
+          className="intro-overlay"
+          initial={{ opacity: 1 }}
+          animate={{ opacity: introFadingOut ? 0 : 1 }}
+          transition={{ duration: shouldReduceMotion ? 0.01 : 0.45 }}
+          onAnimationComplete={
+            introFadingOut ? handleIntroFadeComplete : undefined
+          }
+          aria-hidden="true"
+        >
+          <ShaderAnimation
+            theme={theme}
+            isPlaying={!introFadingOut}
+            onReady={handleShaderReady}
+            onError={handleShaderError}
+          />
+        </motion.div>
+      )}
 
       <button
         className="theme-toggle"
