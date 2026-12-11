@@ -157,7 +157,7 @@ export function ShaderAnimation({
     let hasReportedReady = false;
     const startedAt = performance.now();
     const renderFrame = (now: number) => {
-      uniforms.time.value = reducedMotion ? 1 : 1 + (now - startedAt) * 0.003;
+      uniforms.time.value = reducedMotion ? 1 : 1 + (now - startedAt) * 0.0045;
       renderer.render(scene, camera);
 
       if (!hasReportedReady) {
