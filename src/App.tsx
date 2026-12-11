@@ -1,12 +1,12 @@
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import {
-  Briefcase,
   CalendarDays,
   Camera,
-  Home,
-  Layers,
+  HardHat,
+  LayoutDashboard,
   Moon,
   Plane,
+  PlaneTakeoff,
   Sun,
   X,
 } from "lucide-react";
@@ -15,9 +15,9 @@ import { useEffect, useState } from "react";
 const demos = [
   { name: "Cinematic Gold", icon: Camera },
   { name: "Airlines", icon: Plane },
-  { name: "JetCrest", icon: Briefcase },
-  { name: "GlobalBank", icon: Layers },
-  { name: "CoreOs", icon: Home },
+  { name: "JetCrest", icon: PlaneTakeoff },
+  { name: "GlobalBank", icon: LayoutDashboard },
+  { name: "CoreOs", icon: HardHat },
   { name: "Ratw", icon: CalendarDays },
 ];
 
