@@ -12,15 +12,15 @@ type ShaderAnimationProps = {
 const palettes = {
   dark: {
     background: "#080808",
-    primary: "#b7c58d",
-    accent: "#e5e9d8",
+    tint: [1, 1, 1],
+    lightMode: 0,
   },
   light: {
     background: "#f4f4f2",
-    primary: "#68744e",
-    accent: "#a1aa87",
+    tint: [0.82, 0.62, 0.48],
+    lightMode: 1,
   },
-};
+} as const;
 
 const vertexShader = `
   void main() {
@@ -29,38 +29,41 @@ const vertexShader = `
 `;
 
 const fragmentShader = `
+  #define TWO_PI 6.2831853072
+  #define PI 3.14159265359
+
   precision highp float;
+  uniform vec2 resolution;
+  uniform float time;
+  uniform vec3 backgroundColor;
+  uniform vec3 tint;
+  uniform float lightMode;
 
-  uniform vec2 uResolution;
-  uniform float uTime;
-  uniform vec3 uBackground;
-  uniform vec3 uPrimary;
-  uniform vec3 uAccent;
+  void main(void) {
+    vec2 uv = (gl_FragCoord.xy * 2.0 - resolution.xy) /
+      min(resolution.x, resolution.y);
+    float t = time * 0.05;
+    float lineWidth = 0.002;
 
-  void main() {
-    vec2 uv = (gl_FragCoord.xy * 2.0 - uResolution) /
-      min(uResolution.x, uResolution.y);
-    float radius = length(uv);
-    float angle = atan(uv.y, uv.x);
+    vec3 streaks = vec3(0.0);
+    for (int j = 0; j < 3; j++) {
+      for (int i = 0; i < 5; i++) {
+        float band = abs(
+          fract(t - 0.01 * float(j) + float(i) * 0.01) * 5.0
+          - length(uv)
+          + mod(uv.x + uv.y, 0.2)
+        );
+        streaks[j] += lineWidth * float(i * i) / max(band, 0.0005);
+      }
+    }
 
-    float drift = sin(angle * 3.0 + uTime * 0.18) * 0.12
-      + cos(angle * 5.0 - uTime * 0.13) * 0.035;
-    float waveA = sin((radius + drift) * 20.0 - uTime * 0.75);
-    float waveB = sin(radius * 11.5
-      + sin(angle * 4.0 + uTime * 0.16) * 0.42
-      + uTime * 0.44);
+    streaks = clamp(streaks, 0.0, 1.0);
+    vec3 color = backgroundColor + streaks * tint;
+    if (lightMode > 0.5) {
+      color = backgroundColor - streaks * tint;
+    }
 
-    float ringsA = 1.0 - smoothstep(0.0, 0.12, abs(waveA));
-    float ringsB = 1.0 - smoothstep(0.0, 0.10, abs(waveB));
-    float spokes = pow(max(0.0, cos(angle * 3.0 - uTime * 0.1)), 16.0)
-      * exp(-radius * 0.25);
-    float vignette = 1.0 - smoothstep(0.2, 1.8, radius);
-    float intensity = (ringsA * 0.19 + ringsB * 0.13 + spokes * 0.15)
-      * (0.48 + vignette * 0.52);
-
-    vec3 color = mix(uBackground, uPrimary, intensity);
-    color += uAccent * ringsB * 0.045;
-    gl_FragColor = vec4(color, 1.0);
+    gl_FragColor = vec4(clamp(color, 0.0, 1.0), 1.0);
     #include <tonemapping_fragment>
     #include <colorspace_fragment>
   }
@@ -107,11 +110,13 @@ export function ShaderAnimation({
     const scene = new THREE.Scene();
     const geometry = new THREE.PlaneGeometry(2, 2);
     const uniforms = {
-      uTime: { value: 0 },
-      uResolution: { value: new THREE.Vector2(1, 1) },
-      uBackground: { value: new THREE.Color(palette.background) },
-      uPrimary: { value: new THREE.Color(palette.primary) },
-      uAccent: { value: new THREE.Color(palette.accent) },
+      time: { value: 1 },
+      resolution: { value: new THREE.Vector2(1, 1) },
+      backgroundColor: { value: new THREE.Color(palette.background) },
+      tint: {
+        value: new THREE.Vector3(...palette.tint),
+      },
+      lightMode: { value: palette.lightMode },
     };
     const material = new THREE.ShaderMaterial({
       uniforms,
@@ -127,7 +132,7 @@ export function ShaderAnimation({
       const width = Math.max(1, container.clientWidth);
       const height = Math.max(1, container.clientHeight);
       renderer.setSize(width, height, false);
-      uniforms.uResolution.value.set(
+      uniforms.resolution.value.set(
         renderer.domElement.width,
         renderer.domElement.height,
       );
@@ -142,7 +147,7 @@ export function ShaderAnimation({
     let hasReportedReady = false;
     const startedAt = performance.now();
     const renderFrame = (now: number) => {
-      uniforms.uTime.value = reducedMotion ? 0 : (now - startedAt) / 1000;
+      uniforms.time.value = reducedMotion ? 1 : 1 + (now - startedAt) * 0.003;
       renderer.render(scene, camera);
 
       if (!hasReportedReady) {
