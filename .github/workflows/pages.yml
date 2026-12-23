@@ -29,24 +29,9 @@ jobs:
             demos/demo1/package-lock.json
             demos/demo3/package-lock.json
             demos/demo5/package-lock.json
+            demos/demo7/package-lock.json
       - run: npm ci
-      - run: npm run build
-      - run: npm ci --prefix demos/demo1
-      - run: npm run build --prefix demos/demo1
-      - run: npm ci --prefix demos/demo3
-      - run: npm run build --prefix demos/demo3
-      - run: npm ci --prefix demos/demo5
-      - run: npm run build --prefix demos/demo5
-      - name: Assemble Pages site
-        run: |
-          mkdir -p site/demo1 site/demo2 site/demo3 site/demo4 site/demo5 site/demo6
-          cp dist/index.html site/index.html
-          cp -R demos/demo1/dist/. site/demo1/
-          cp demos/demo2/index.html site/demo2/index.html
-          cp -R demos/demo3/dist/. site/demo3/
-          cp demos/demo4/index.html site/demo4/index.html
-          cp -R demos/demo5/dist/. site/demo5/
-          cp demos/demo6/index.html site/demo6/index.html
+      - run: npm run site
       - uses: actions/upload-pages-artifact@v3
         with:
           path: site
